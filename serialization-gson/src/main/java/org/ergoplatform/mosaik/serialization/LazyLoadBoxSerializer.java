@@ -18,6 +18,7 @@ public class LazyLoadBoxSerializer implements JsonSerializer<LazyLoadBox>, JsonD
 
     public static final String KEY_URL = "url";
     public static final String KEY_ERROR_VIEW = "errorView";
+    public static final String KEY_LOAD_DELAY = "loadDelay";
 
     @Override
     public JsonElement serialize(LazyLoadBox src, Type typeOfSrc, JsonSerializationContext context) {
@@ -26,6 +27,9 @@ public class LazyLoadBoxSerializer implements JsonSerializer<LazyLoadBox>, JsonD
 
         jsonObject.add(KEY_URL, context.serialize(src.getRequestUrl()));
         jsonObject.add(KEY_ERROR_VIEW, context.serialize(src.getErrorView()));
+        if (src.getLoadDelay() > 0) {
+            jsonObject.add(KEY_LOAD_DELAY, context.serialize(src.getLoadDelay()));
+        }
 
         return jsonObject;
     }
@@ -40,6 +44,10 @@ public class LazyLoadBoxSerializer implements JsonSerializer<LazyLoadBox>, JsonD
 
         box.setRequestUrl(jsonObject.get(KEY_URL).getAsString());
         box.setErrorView(context.<ViewElement>deserialize(jsonObject.getAsJsonObject(KEY_ERROR_VIEW), ViewElement.class));
+
+        if (jsonObject.has(KEY_LOAD_DELAY)) {
+            box.setLoadDelay(Math.max(0, jsonObject.get(KEY_LOAD_DELAY).getAsInt()));
+        }
 
         return box;
     }

@@ -9,6 +9,8 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 
+import org.ergoplatform.mosaik.model.ui.layout.Card;
+import org.ergoplatform.mosaik.model.ui.ForegroundColor;
 import org.ergoplatform.mosaik.model.ui.ViewElement;
 import org.ergoplatform.mosaik.model.ui.layout.Box;
 import org.ergoplatform.mosaik.model.ui.layout.HAlignment;
@@ -23,6 +25,7 @@ public class BoxSerializer<T extends Box> implements JsonSerializer<Box>, JsonDe
     public static final String KEY_CHILDREN = "children";
     public static final String KEY_H_ALIGN = "hAlign";
     public static final String KEY_V_ALIGN = "vAlign";
+    public static final String KEY_TINT = "tint";
     private final Class<T> boxClass;
 
     public BoxSerializer(Class<T> boxClass) {
@@ -33,6 +36,9 @@ public class BoxSerializer<T extends Box> implements JsonSerializer<Box>, JsonDe
     public JsonElement serialize(Box src, Type typeOfSrc, JsonSerializationContext context) {
         JsonObject jsonObject = context.serialize(src, ViewElement.class).getAsJsonObject();
         serializeCommon(src, context, jsonObject);
+        if (src instanceof Card && ((Card) src).getTint() != ForegroundColor.DEFAULT) {
+            jsonObject.add(KEY_TINT, context.serialize(((Card) src).getTint()));
+        }
 
         return jsonObject;
     }
@@ -71,6 +77,13 @@ public class BoxSerializer<T extends Box> implements JsonSerializer<Box>, JsonDe
 
         ViewElementSerializer.deserializeCommon(jsonObject, box, context);
         deserializeCommon(context, box, jsonObject);
+        if (box instanceof Card && jsonObject.has(KEY_TINT)) {
+            ForegroundColor tint = context.deserialize(jsonObject.get(KEY_TINT), ForegroundColor.class);
+            // a color this version does not know leaves an ordinary card
+            if (tint != null) {
+                ((Card) box).setTint(tint);
+            }
+        }
 
         return box;
     }

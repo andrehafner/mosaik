@@ -3,6 +3,9 @@
   "enum": [
     "PRIMARY",
     "DEFAULT",
-    "SECONDARY"
+    "SECONDARY",
+    "SUCCESS",
+    "WARNING",
+    "ERROR"
   ]
 }

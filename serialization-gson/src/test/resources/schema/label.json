@@ -32,7 +32,9 @@
         "BODY2",
         "BODY2BOLD",
         "HEADLINE1",
-        "HEADLINE2"
+        "HEADLINE2",
+        "CAPTION",
+        "MONOSPACE"
       ]
     },
     "truncationType": {

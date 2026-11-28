@@ -98,6 +98,12 @@ public class Button extends ViewElement implements TextLabel<String> {
     public enum ButtonStyle {
         PRIMARY,
         SECONDARY,
-        TEXT
+        TEXT,
+        /**
+         * a button for an action that deletes or cancels something. Only send to executors
+         * reporting Mosaik version 3 or higher.
+         */
+        @Since(3)
+        DESTRUCTIVE
     }
 }

@@ -14,6 +14,7 @@ import org.ergoplatform.mosaik.model.ui.input.DropDownList;
 
 import java.lang.reflect.Type;
 import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class DropDownListSerializer implements JsonSerializer<DropDownList>, JsonDeserializer<DropDownList> {
 
@@ -23,6 +24,10 @@ public class DropDownListSerializer implements JsonSerializer<DropDownList>, Jso
     public static final String KEY_MANDATORY = "mandatory";
     public static final String KEY_ENTRIES = "entries";
     public static final String KEY_PLACEHOLDER = "placeholder";
+    public static final String KEY_STYLE = "style";
+    public static final String KEY_ENTRY_DETAILS = "entryDetails";
+    public static final String KEY_ENTRY_IMAGES = "entryImages";
+    public static final String KEY_SEARCHABLE = "searchable";
 
     @Override
     public JsonElement serialize(DropDownList src, Type typeOfSrc, JsonSerializationContext context) {
@@ -44,6 +49,18 @@ public class DropDownListSerializer implements JsonSerializer<DropDownList>, Jso
             jsonObject.add(KEY_PLACEHOLDER, context.serialize(src.getPlaceholder()));
         }
         jsonObject.add(KEY_ENTRIES, context.serialize(src.getEntries()));
+        if (src.getStyle() != DropDownList.Style.DROPDOWN) {
+            jsonObject.add(KEY_STYLE, context.serialize(src.getStyle()));
+        }
+        if (!src.getEntryDetails().isEmpty()) {
+            jsonObject.add(KEY_ENTRY_DETAILS, context.serialize(src.getEntryDetails()));
+        }
+        if (!src.getEntryImages().isEmpty()) {
+            jsonObject.add(KEY_ENTRY_IMAGES, context.serialize(src.getEntryImages()));
+        }
+        if (src.isSearchable()) {
+            jsonObject.add(KEY_SEARCHABLE, context.serialize(src.isSearchable()));
+        }
 
         return jsonObject;
     }
@@ -72,6 +89,35 @@ public class DropDownListSerializer implements JsonSerializer<DropDownList>, Jso
         }
         dropDownList.setEntries(context.<LinkedHashMap>deserialize(jsonObject.get(KEY_ENTRIES), LinkedHashMap.class));
 
+        if (jsonObject.has(KEY_STYLE)) {
+            DropDownList.Style style = context.deserialize(jsonObject.get(KEY_STYLE), DropDownList.Style.class);
+            // a style this version does not know falls back to the dropdown
+            if (style != null) {
+                dropDownList.setStyle(style);
+            }
+        }
+        if (jsonObject.has(KEY_ENTRY_DETAILS)) {
+            dropDownList.setEntryDetails(stringMap(jsonObject.get(KEY_ENTRY_DETAILS)));
+        }
+        if (jsonObject.has(KEY_ENTRY_IMAGES)) {
+            dropDownList.setEntryImages(stringMap(jsonObject.get(KEY_ENTRY_IMAGES)));
+        }
+        if (jsonObject.has(KEY_SEARCHABLE)) {
+            dropDownList.setSearchable(jsonObject.get(KEY_SEARCHABLE).getAsBoolean());
+        }
+
         return dropDownList;
+    }
+
+    private static LinkedHashMap<String, String> stringMap(JsonElement json) {
+        LinkedHashMap<String, String> map = new LinkedHashMap<>();
+        if (json.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject().entrySet()) {
+                if (entry.getValue().isJsonPrimitive()) {
+                    map.put(entry.getKey(), entry.getValue().getAsString());
+                }
+            }
+        }
+        return map;
     }
 }

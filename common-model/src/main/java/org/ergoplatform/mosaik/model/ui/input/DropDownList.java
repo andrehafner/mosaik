@@ -24,6 +24,13 @@ public class DropDownList extends ViewElement implements OptionalInputElement<St
     private boolean mandatory = true;
     @Nullable
     private String placeholder;
+    @Nonnull
+    private Style style = Style.DROPDOWN;
+    @Nonnull
+    private LinkedHashMap<String, String> entryDetails = new LinkedHashMap<>();
+    @Nonnull
+    private LinkedHashMap<String, String> entryImages = new LinkedHashMap<>();
+    private boolean searchable;
 
     @Override
     @Nullable
@@ -76,6 +83,95 @@ public class DropDownList extends ViewElement implements OptionalInputElement<St
         this.entries = entries;
     }
 
+    /**
+     * see {@link #setStyle(Style)}
+     */
+    @Nonnull
+    @Since(3)
+    public Style getStyle() {
+        return style;
+    }
+
+    /**
+     * How the choice is presented, see {@link Style}.
+     * <p>
+     * This and the other properties added with Mosaik 3 ({@link #setEntryDetails},
+     * {@link #setEntryImages}, {@link #setSearchable}) are ignored by older executors, which
+     * show a plain dropdown list of the entries. They are safe to send to any executor.
+     */
+    @Since(3)
+    public void setStyle(@Nonnull Style style) {
+        Objects.requireNonNull(style);
+        this.style = style;
+    }
+
+    /**
+     * see {@link #setEntryDetails(LinkedHashMap)}
+     */
+    @Nonnull
+    @Since(3)
+    public LinkedHashMap<String, String> getEntryDetails() {
+        return entryDetails;
+    }
+
+    /**
+     * An optional second line of text for entries, by entry key: a balance, a full name.
+     * It is shown in the list the user chooses from, not on the closed element. Setting it
+     * makes the element open a list to choose from instead of a dropdown menu.
+     */
+    @Since(3)
+    public void setEntryDetails(@Nonnull LinkedHashMap<String, String> entryDetails) {
+        Objects.requireNonNull(entryDetails);
+        this.entryDetails = entryDetails;
+    }
+
+    /**
+     * see {@link #setEntryImages(LinkedHashMap)}
+     */
+    @Nonnull
+    @Since(3)
+    public LinkedHashMap<String, String> getEntryImages() {
+        return entryImages;
+    }
+
+    /**
+     * An optional image for entries, by entry key: an absolute or app-relative URL, loaded
+     * like an {@link org.ergoplatform.mosaik.model.ui.Image}. Use small bitmaps (png, jpg).
+     * The image of the selected entry is shown on the closed element as well. Setting it
+     * makes the element open a list to choose from instead of a dropdown menu.
+     */
+    @Since(3)
+    public void setEntryImages(@Nonnull LinkedHashMap<String, String> entryImages) {
+        Objects.requireNonNull(entryImages);
+        this.entryImages = entryImages;
+    }
+
+    /**
+     * see {@link #setSearchable(boolean)}
+     */
+    @Since(3)
+    public boolean isSearchable() {
+        return searchable;
+    }
+
+    /**
+     * When set, the element opens a list to choose from with a field to filter the entries
+     * by their text and details. Use it for long lists.
+     */
+    @Since(3)
+    public void setSearchable(boolean searchable) {
+        this.searchable = searchable;
+    }
+
+    /**
+     * @return true if the entries are chosen from a list (with details, images or search)
+     * rather than a plain dropdown menu
+     */
+    public boolean opensChooser() {
+        return style == Style.DROPDOWN
+                && (searchable || !entryDetails.isEmpty() || !entryImages.isEmpty());
+    }
+
     @Override
     public boolean isMandatory() {
         return mandatory;
@@ -92,11 +188,28 @@ public class DropDownList extends ViewElement implements OptionalInputElement<St
         if (o == null || getClass() != o.getClass()) return false;
         if (!super.equals(o)) return false;
         DropDownList that = (DropDownList) o;
-        return isEnabled() == that.isEnabled() && isMandatory() == that.isMandatory() && Objects.equals(getValue(), that.getValue()) && Objects.equals(getOnValueChangedAction(), that.getOnValueChangedAction()) && getEntries().equals(that.getEntries());
+        return isEnabled() == that.isEnabled() && isMandatory() == that.isMandatory() && Objects.equals(getValue(), that.getValue()) && Objects.equals(getOnValueChangedAction(), that.getOnValueChangedAction()) && getEntries().equals(that.getEntries())
+                && Objects.equals(getPlaceholder(), that.getPlaceholder())
+                && getStyle() == that.getStyle() && isSearchable() == that.isSearchable()
+                && getEntryDetails().equals(that.getEntryDetails())
+                && getEntryImages().equals(that.getEntryImages());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), getValue(), getOnValueChangedAction(), isEnabled(), getEntries(), isMandatory());
+        return Objects.hash(super.hashCode(), getValue(), getOnValueChangedAction(), isEnabled(), getEntries(), isMandatory(),
+                getPlaceholder(), getStyle(), isSearchable(), getEntryDetails(), getEntryImages());
+    }
+
+    public enum Style {
+        /**
+         * a field showing the selected entry, opening the entries to choose from
+         */
+        DROPDOWN,
+        /**
+         * all entries next to each other, the selected one highlighted. For up to four
+         * entries with short texts: a slippage setting, buy or sell.
+         */
+        SEGMENTED
     }
 }

@@ -23,7 +23,7 @@ is in your repositories list:
 
 Add each library module like follows:
 
-    implementation 'com.github.MrStahlfelge.mosaik:common-model:develop-SNAPSHOT'
+    implementation 'com.github.andrehafner.mosaik:common-model:develop-SNAPSHOT'
 
 ### common-model
 Java 7. Base models Mosaik library works on.

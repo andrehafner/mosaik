@@ -9,11 +9,13 @@ import org.ergoplatform.mosaik.model.ui.Icon;
 import org.ergoplatform.mosaik.model.ui.LazyLoadBox;
 import org.ergoplatform.mosaik.model.ui.StringContentElement;
 import org.ergoplatform.mosaik.model.ui.ViewElement;
+import org.ergoplatform.mosaik.model.ui.input.DropDownList;
 import org.ergoplatform.mosaik.model.ui.input.InputElement;
 import org.ergoplatform.mosaik.model.ui.input.OptionalInputElement;
 import org.ergoplatform.mosaik.model.ui.input.StyleableInputButton;
 import org.ergoplatform.mosaik.model.ui.input.TextField;
 import org.ergoplatform.mosaik.model.ui.layout.Box;
+import org.ergoplatform.mosaik.model.ui.layout.Card;
 import org.ergoplatform.mosaik.model.ui.layout.Grid;
 import org.ergoplatform.mosaik.model.ui.layout.HAlignment;
 import org.ergoplatform.mosaik.model.ui.layout.HorizontalRule;
@@ -192,6 +194,22 @@ public class ViewElementSerializer extends StdSerializer<ViewElement> {
             if (propertyName.equals("imeActionType") && ((TextField<?>) value).getImeActionType() == TextField.ImeActionType.NEXT ||
                     propertyName.equals("maxValue") && ((TextField<?>) value).getMaxValue() == Long.MAX_VALUE ||
                     propertyName.equals("minValue") && ((TextField<?>) value).getMinValue() == 0)
+                return null;
+        }
+        if (value instanceof Card && propertyName.equals("tint")
+                && ((Card) value).getTint() == ForegroundColor.DEFAULT) {
+            return null;
+        }
+        if (value instanceof LazyLoadBox && propertyName.equals("loadDelay")
+                && ((LazyLoadBox) value).getLoadDelay() == 0) {
+            return null;
+        }
+        if (value instanceof DropDownList) {
+            DropDownList list = (DropDownList) value;
+            if (propertyName.equals("style") && list.getStyle() == DropDownList.Style.DROPDOWN ||
+                    propertyName.equals("entryDetails") && list.getEntryDetails().isEmpty() ||
+                    propertyName.equals("entryImages") && list.getEntryImages().isEmpty() ||
+                    propertyName.equals("searchable") && !list.isSearchable())
                 return null;
         }
         if (value instanceof OptionalInputElement && propertyName.equals("mandatory")
