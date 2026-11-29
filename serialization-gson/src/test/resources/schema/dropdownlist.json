@@ -32,6 +32,29 @@
     },
     "entries": {
       "type": "object"
+    },
+    "placeholder": {
+      "type": "string"
+    },
+    "style": {
+      "description": "Mosaik 3; ignored by older executors.",
+      "type": "string",
+      "enum": [
+        "DROPDOWN",
+        "SEGMENTED"
+      ]
+    },
+    "entryDetails": {
+      "description": "Second line of text by entry key. Mosaik 3; ignored by older executors.",
+      "type": "object"
+    },
+    "entryImages": {
+      "description": "Image URL by entry key. Mosaik 3; ignored by older executors.",
+      "type": "object"
+    },
+    "searchable": {
+      "description": "Mosaik 3; ignored by older executors.",
+      "type": "boolean"
     }
   },
   "required": [

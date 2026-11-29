@@ -65,6 +65,27 @@ object MosaikComposeConfig {
         content: @Composable RowScope.() -> Unit
     ) -> Unit
 
+    /**
+     * Shows [content] in a dialog window on top of the current view and calls dismiss when the
+     * user leaves it. Used by dropdown lists that let the user choose from a list with search,
+     * images or details. The implementation has to provide the window and its surface, for
+     * example Dialog { Surface { content() } } on Android.
+     *
+     * When not set, the list opens in place below the element.
+     */
+    var ChooserDialog: (@Composable (
+        dismiss: () -> Unit,
+        content: @Composable () -> Unit
+    ) -> Unit)? = null
+
+    /**
+     * Milliseconds a backend request may take before the view is dimmed and the progress
+     * indicator is shown. Requests answered faster leave the view as it is, so the screen
+     * does not flicker on every change of an input. The view does not accept clicks during
+     * a request either way.
+     */
+    var lockIndicatorDelayMs = 300L
+
     var VerticalScrollbar: @Composable (BoxScope.(ScrollState) -> Unit)? = null
 
     var TokenLabel: @Composable (

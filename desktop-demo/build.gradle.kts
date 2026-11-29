@@ -37,3 +37,11 @@ compose.desktop {
         }
     }
 }
+
+// renders a Mosaik app to PNG files without a window, see Preview.kt
+tasks.register<JavaExec>("preview") {
+    group = "application"
+    mainClass.set("org.ergoplatform.mosaik.PreviewKt")
+    classpath = sourceSets["main"].runtimeClasspath
+    systemProperty("java.awt.headless", "true")
+}

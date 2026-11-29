@@ -9,6 +9,54 @@ Hands on Tutorial: Developing for Mosaik
 
 [Overview doc](https://docs.google.com/document/d/1Pc4DLChaKyGbMnY4gu92mcBEDfeNiBCQ5hq9lJUssGg/edit?usp=sharing)
 
+## Mosaik versions
+
+An executor (the wallet) tells an app which Mosaik version it implements with every request, in the
+HTTP header `Mosaik-mosaikVersion`. The Ergo wallet app up to 2.5.1 implements version 2.
+
+### Mosaik 3
+
+Safe to send to any executor. Older ones ignore these properties:
+
+* `Card.tint`: a banner in a light shade of a color (`"tint": "WARNING"`)
+* `DropDownList.style`: `SEGMENTED` shows all entries next to each other, for up to four short ones
+* `DropDownList.entryDetails`, `entryImages`, `searchable`: the entries are chosen from a list
+  with a second line of text and an image per entry, and a field to filter them. An older executor
+  shows the plain dropdown list.
+
+Only for executors that report version 3 or higher. An older executor **cannot open a view** that
+contains a value it does not know, so check the header before sending any of these:
+
+* `ForegroundColor`: `SUCCESS`, `WARNING`, `ERROR`, for texts, icons and card tints
+* `LabelStyle`: `CAPTION` (small), `MONOSPACE` (ids and hashes)
+* `Button` style `DESTRUCTIVE`
+* `IconType`: `CHECK`, `CHECK_CIRCLE`, `CLOCK`, `OPEN_EXTERNAL`, `SWAP_VERTICAL`, `LOCK`, `CHART`
+* `LazyLoadBox.loadDelay`: seconds to wait before the content is fetched. Content that answers
+  with a `LazyLoadBox` with a delay again keeps itself up to date: a transaction status, a price.
+  An older executor ignores the delay and fetches at once, which makes such a chain a busy loop.
+
+Set `targetMosaikVersion` in the manifest to the version the response was built for.
+
+The executors of this repository (Compose) also no longer dim the whole view for every backend
+request: only when the answer takes longer than 300 ms (`MosaikComposeConfig.lockIndicatorDelayMs`).
+
+### Changes for executors moving from 2 to 3
+
+* The enums listed above have new entries: add them to your own `when` expressions.
+* Compose: `MosaikStyleConfig` has `successLabelColor`, `warningLabelColor`, `errorLabelColor` and
+  the destructive button colors, with defaults. Set `MosaikComposeConfig.ChooserDialog` to show
+  lists to choose from in a dialog; without it they open in place.
+
+## Seeing an app without a wallet
+
+`desktop-demo` is a window to try an app in. Its `preview` task renders an app to PNG files without
+a window, as an executor of a Mosaik version of your choice would show it:
+
+    ./gradlew :desktop-demo:preview --args="https://example.org/app out.png --dark --mosaik 2"
+
+See `desktop-demo/src/main/kotlin/org/ergoplatform/mosaik/Preview.kt` for the options (clicking,
+typing, running a backend request, waiting).
+
 ## Library modules
 
 The library modules are released on Jitpack. To add it to your environment, make sure Jitpack 
@@ -23,7 +71,7 @@ is in your repositories list:
 
 Add each library module like follows:
 
-    implementation 'com.github.MrStahlfelge.mosaik:common-model:develop-SNAPSHOT'
+    implementation 'com.github.andrehafner.mosaik:common-model:develop-SNAPSHOT'
 
 ### common-model
 Java 7. Base models Mosaik library works on.

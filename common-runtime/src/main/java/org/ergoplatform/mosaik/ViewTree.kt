@@ -175,6 +175,9 @@ class ViewTree(val mosaikRuntime: MosaikRuntime) {
         registerJobFor(treeElement) { scope ->
             MosaikLogger.logDebug("Start fetching contents for ${treeElement.idOrUuid}...")
             val lazyLoadBox = treeElement.element as LazyLoadBox
+            // the job is cancelled when the box leaves the view tree, which ends the wait
+            if (lazyLoadBox.loadDelay > 0)
+                delay(lazyLoadBox.loadDelay * 1000L)
             val newContent = withContext(Dispatchers.IO) {
                 mosaikRuntime.fetchLazyContents(lazyLoadBox.requestUrl)
             }

@@ -34,6 +34,11 @@
     },
     "errorView": {
       "$ref": "viewelement.json"
+    },
+    "loadDelay": {
+      "description": "Seconds to wait before fetching. Mosaik 3; only send to executors of Mosaik version 3 or higher.",
+      "type": "integer",
+      "minimum": 0
     }
   },
   "required": [

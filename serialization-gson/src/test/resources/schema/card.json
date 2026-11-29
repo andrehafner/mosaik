@@ -28,6 +28,10 @@
       "items": {
         "$ref": "viewelement.json"
       }
+    },
+    "tint": {
+      "description": "Tints background and outline to make the card a banner. Mosaik 3; ignored by older executors.",
+      "$ref": "foregroundcolor.json"
     }
   },
   "required": [

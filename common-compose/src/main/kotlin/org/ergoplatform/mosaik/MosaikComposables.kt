@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -34,6 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.ergoplatform.mosaik.MosaikStyleConfig.defaultLabelColor
 import org.ergoplatform.mosaik.MosaikStyleConfig.primaryButtonTextColor
@@ -54,7 +57,17 @@ import java.math.BigDecimal
 @Composable
 fun MosaikViewTree(viewTree: ViewTree, modifier: Modifier = Modifier) {
     val modification by viewTree.contentState.collectAsState()
-    val locked by viewTree.uiLockedState.collectAsState()
+    val uiLocked by viewTree.uiLockedState.collectAsState()
+    // a short request should not make the whole view flicker
+    var locked by remember { mutableStateOf(false) }
+    LaunchedEffect(uiLocked) {
+        if (uiLocked) {
+            delay(MosaikComposeConfig.lockIndicatorDelayMs)
+            locked = true
+        } else {
+            locked = false
+        }
+    }
 
     Box(modifier) {
         modification.second?.let { viewTreeRoot ->
@@ -78,7 +91,7 @@ fun MosaikViewTree(viewTree: ViewTree, modifier: Modifier = Modifier) {
             Box(scrollModifier) {
                 MosaikTreeElement(
                     viewTreeRoot,
-                    Modifier.alpha(if (locked) .3f else 1f)
+                    Modifier.alpha(if (locked) .5f else 1f)
                         .align(Alignment.Center).widthIn(
                             max = when (viewTree.targetCanvasDimension) {
                                 // https://developer.android.com/guide/topics/large-screens/support-different-screen-sizes
@@ -353,6 +366,13 @@ private fun IconType.getImageVector() =
         IconType.DELETE -> Icons.Default.Delete
         IconType.CROSS -> Icons.Default.Close
         IconType.SEARCH -> Icons.Default.Search
+        IconType.CHECK -> Icons.Default.Check
+        IconType.CHECK_CIRCLE -> Icons.Default.CheckCircle
+        IconType.CLOCK -> Icons.Default.Schedule
+        IconType.OPEN_EXTERNAL -> Icons.Default.OpenInNew
+        IconType.SWAP_VERTICAL -> Icons.Default.SwapVert
+        IconType.LOCK -> Icons.Default.Lock
+        IconType.CHART -> Icons.Default.ShowChart
     }
 
 @Composable
@@ -647,6 +667,10 @@ private fun Button.ButtonStyle.toButtonColors() =
             secondaryButtonColor,
             secondaryButtonTextColor
         )
+        Button.ButtonStyle.DESTRUCTIVE -> ButtonDefaults.buttonColors(
+            MosaikStyleConfig.destructiveButtonColor ?: MosaikStyleConfig.errorLabelColor,
+            MosaikStyleConfig.destructiveButtonTextColor
+        )
         Button.ButtonStyle.TEXT -> throw UnsupportedOperationException("Unreachable code")
     }
 
@@ -779,12 +803,28 @@ private fun MosaikLabel(
 
 @Composable
 fun MosaikCard(modifier: Modifier, treeElement: TreeElement) {
-    Card(
-        modifier,
-        elevation = 4.dp,
-        shape = RoundedCornerShape(MosaikStyleConfig.cardShapeRadius)
-    ) {
-        MosaikBox(Modifier, treeElement)
+    val tint = (treeElement.element as Card).tint
+    if (tint == ForegroundColor.DEFAULT) {
+        Card(
+            modifier,
+            elevation = 4.dp,
+            shape = RoundedCornerShape(MosaikStyleConfig.cardShapeRadius)
+        ) {
+            MosaikBox(Modifier, treeElement)
+        }
+    } else {
+        // a banner: flat, with a light shade of the tint color and an outline
+        val tintColor = foregroundColor(tint)
+        Card(
+            modifier,
+            elevation = 0.dp,
+            shape = RoundedCornerShape(MosaikStyleConfig.cardShapeRadius),
+            backgroundColor = tintColor.copy(alpha = .12f)
+                .compositeOver(MaterialTheme.colors.surface),
+            border = BorderStroke(1.dp, tintColor.copy(alpha = .6f)),
+        ) {
+            MosaikBox(Modifier, treeElement)
+        }
     }
 }
 
@@ -943,6 +983,11 @@ var labelStyle: (LabelStyle) -> TextStyle = { labelStyle ->
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold
         )
+        LabelStyle.CAPTION -> TextStyle(fontSize = 13.sp)
+        LabelStyle.MONOSPACE -> TextStyle(
+            fontSize = 15.sp,
+            fontFamily = FontFamily.Monospace
+        )
     }
 }
 
@@ -951,5 +996,8 @@ var foregroundColor: (ForegroundColor) -> Color = { color ->
         ForegroundColor.PRIMARY -> primaryLabelColor
         ForegroundColor.DEFAULT -> defaultLabelColor
         ForegroundColor.SECONDARY -> secondaryLabelColor
+        ForegroundColor.SUCCESS -> MosaikStyleConfig.successLabelColor
+        ForegroundColor.WARNING -> MosaikStyleConfig.warningLabelColor
+        ForegroundColor.ERROR -> MosaikStyleConfig.errorLabelColor
     }
 }
