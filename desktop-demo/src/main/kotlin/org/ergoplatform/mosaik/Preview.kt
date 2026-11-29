@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.GlobalScope
 import okhttp3.OkHttpClient
 import org.ergoplatform.mosaik.model.MosaikContext
+import org.ergoplatform.mosaik.model.actions.BackendRequestAction
 import org.ergoplatform.mosaik.model.actions.ErgoAuthAction
 import org.ergoplatform.mosaik.model.actions.ErgoPayAction
 import java.io.File
@@ -45,6 +46,8 @@ import kotlin.system.exitProcess
  *     --click x,y             click at this position in dp, in the order given. Each click
  *                             writes a further file out-1.png, out-2.png, ...
  *     --type text             type into the focused text field
+ *     --action url            run a backend request to this url, as a button of the app would
+ *     --wait seconds          wait, for content that updates itself
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
@@ -68,7 +71,7 @@ fun main(args: Array<String>) {
             "--app-version" -> appVersion = args[++i]
             "--dark" -> dark = true
             "--inline" -> inline = true
-            "--click", "--type" -> steps.add(Pair(arg, args[++i]))
+            "--click", "--type", "--action", "--wait" -> steps.add(Pair(arg, args[++i]))
             else -> positional.add(arg)
         }
         i++
@@ -196,10 +199,25 @@ fun main(args: Array<String>) {
             scene.sendPointerEvent(PointerEventType.Move, Offset(x, y))
             scene.sendPointerEvent(PointerEventType.Press, Offset(x, y))
             scene.sendPointerEvent(PointerEventType.Release, Offset(x, y))
+        } else if (kind == "--action") {
+            runtime.runAction(BackendRequestAction().apply {
+                id = "preview$index"
+                this.url = value
+                postValues = BackendRequestAction.PostValueType.VALID
+            })
+        } else if (kind == "--wait") {
+            val until = System.currentTimeMillis() + (value.toFloat() * 1000).toLong()
+            while (System.currentTimeMillis() < until) {
+                scene.render(nanoTime)
+                nanoTime += 50_000_000L
+                Thread.sleep(50)
+            }
         } else {
+            // a plain component as the event's source: the usual ones need a display
+            val source = object : java.awt.Component() {}
             value.forEach { char ->
                 val event = java.awt.event.KeyEvent(
-                    java.awt.Label(), java.awt.event.KeyEvent.KEY_TYPED, System.currentTimeMillis(),
+                    source, java.awt.event.KeyEvent.KEY_TYPED, System.currentTimeMillis(),
                     0, java.awt.event.KeyEvent.VK_UNDEFINED, char
                 )
                 scene.sendKeyEvent(androidx.compose.ui.input.key.KeyEvent(event))
