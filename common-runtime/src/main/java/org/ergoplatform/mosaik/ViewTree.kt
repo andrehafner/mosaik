@@ -78,10 +78,21 @@ class ViewTree(val mosaikRuntime: MosaikRuntime) {
     }
 
     /**
+     * Counts how often a whole new view was set with [setRootView], which is what loading an app
+     * or navigating to another page does. It does not change when an action of the current page
+     * replaces content, not even when it replaces all of it. User interfaces use it to tell a
+     * new page, which starts at the top, from an update of the page that is shown, which should
+     * keep its scroll position.
+     */
+    var rootViewVersion: Int = 0
+        private set
+
+    /**
      * replaces the view completely
      */
     fun setRootView(view: ViewContent) {
         actionMap.clear()
+        rootViewVersion++
         setContentView(null, view)
     }
 
