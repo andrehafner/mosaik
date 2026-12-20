@@ -75,8 +75,12 @@ fun MosaikViewTree(viewTree: ViewTree, modifier: Modifier = Modifier) {
 
             // the view root should be positioned at top if it is a column, otherwise it will center
             val positionAtTop = viewTreeRoot.element is Column
+            // The scroll position belongs to the page: it starts at the top for a new page and
+            // is kept when an action replaces content of the page that is shown. Apps often
+            // answer an action, like choosing a token, by sending the whole view again; keyed
+            // by the root element this threw the user back to the top every time.
             val scrollState =
-                rememberSaveable(viewTreeRoot.createdAtContentVersion, saver = ScrollState.Saver) {
+                rememberSaveable(viewTree.rootViewVersion, saver = ScrollState.Saver) {
                     ScrollState(0)
                 }
             val sizeModifier =
