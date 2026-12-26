@@ -146,7 +146,7 @@ private fun MosaikChooserList(treeElement: TreeElement, modifier: Modifier) {
                 disabledTextColor = if (selected != null) textColor else MosaikStyleConfig.secondaryLabelColor,
                 cursorColor = MosaikStyleConfig.defaultLabelColor,
                 disabledTrailingIconColor = MosaikStyleConfig.secondaryLabelColor,
-                disabledBorderColor = textColor
+                disabledBorderColor = if (element.border == 0) Color.Transparent else textColor
             )
         )
 
@@ -335,7 +335,11 @@ private fun MosaikDropDownMenuList(treeElement: TreeElement, modifier: Modifier)
                 disabledTextColor = if (element.isEnabled) MosaikStyleConfig.defaultLabelColor else MosaikStyleConfig.secondaryLabelColor,
                 cursorColor = MosaikStyleConfig.defaultLabelColor,
                 disabledTrailingIconColor = MosaikStyleConfig.secondaryLabelColor,
-                disabledBorderColor = if (element.isEnabled) MosaikStyleConfig.defaultLabelColor else MosaikStyleConfig.secondaryLabelColor
+                disabledBorderColor = when {
+                    element.border == 0 -> Color.Transparent
+                    element.isEnabled -> MosaikStyleConfig.defaultLabelColor
+                    else -> MosaikStyleConfig.secondaryLabelColor
+                }
             )
         )
 

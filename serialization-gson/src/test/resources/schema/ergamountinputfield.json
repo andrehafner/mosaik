@@ -3,6 +3,12 @@
   "description": "Text field to enter ERG amounts. Fixed decimals of 9 and shows a fiat value comparison label",
   "type": "object",
   "properties": {
+    "border": {
+      "description": "Set to 0 to hide the field outline. Defaults to 1.",
+      "type": "integer",
+      "enum": [0, 1],
+      "default": 1
+    },
     "type": {
       "const": "ErgAmountInputField"
     },

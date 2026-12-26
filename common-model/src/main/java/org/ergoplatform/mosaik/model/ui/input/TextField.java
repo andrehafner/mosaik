@@ -32,6 +32,7 @@ public abstract class TextField<T> extends ViewElement implements InputElement<T
     private ImeActionType imeActionType = ImeActionType.NEXT;
     private boolean enabled = true;
     private boolean readOnly = false;
+    private int border = 1;
 
     @Nullable
     public IconType getEndIcon() {
@@ -144,18 +145,29 @@ public abstract class TextField<T> extends ViewElement implements InputElement<T
         this.enabled = enabled;
     }
 
+    /**
+     * Hide the field outline with 0. The default 1 keeps the native outline.
+     */
+    public int getBorder() {
+        return border;
+    }
+
+    public void setBorder(int border) {
+        this.border = border == 0 ? 0 : 1;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         if (!super.equals(o)) return false;
         TextField<?> textField = (TextField<?>) o;
-        return getMinValue() == textField.getMinValue() && getMaxValue() == textField.getMaxValue() && isEnabled() == textField.isEnabled() && isReadOnly() == textField.isReadOnly() && endIconType == textField.endIconType && Objects.equals(getOnEndIconClicked(), textField.getOnEndIconClicked()) && Objects.equals(getOnImeAction(), textField.getOnImeAction()) && Objects.equals(getErrorMessage(), textField.getErrorMessage()) && Objects.equals(getPlaceholder(), textField.getPlaceholder()) && Objects.equals(getValue(), textField.getValue()) && Objects.equals(getOnValueChangedAction(), textField.getOnValueChangedAction()) && getImeActionType() == textField.getImeActionType();
+        return getBorder() == textField.getBorder() && getMinValue() == textField.getMinValue() && getMaxValue() == textField.getMaxValue() && isEnabled() == textField.isEnabled() && isReadOnly() == textField.isReadOnly() && endIconType == textField.endIconType && Objects.equals(getOnEndIconClicked(), textField.getOnEndIconClicked()) && Objects.equals(getOnImeAction(), textField.getOnImeAction()) && Objects.equals(getErrorMessage(), textField.getErrorMessage()) && Objects.equals(getPlaceholder(), textField.getPlaceholder()) && Objects.equals(getValue(), textField.getValue()) && Objects.equals(getOnValueChangedAction(), textField.getOnValueChangedAction()) && getImeActionType() == textField.getImeActionType();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), endIconType, getOnEndIconClicked(), getOnImeAction(), getErrorMessage(), getPlaceholder(), getValue(), getMinValue(), getMaxValue(), getOnValueChangedAction(), getImeActionType(), isEnabled(), isReadOnly());
+        return Objects.hash(super.hashCode(), endIconType, getOnEndIconClicked(), getOnImeAction(), getErrorMessage(), getPlaceholder(), getValue(), getMinValue(), getMaxValue(), getOnValueChangedAction(), getImeActionType(), isEnabled(), isReadOnly(), getBorder());
     }
 
     public enum ImeActionType {

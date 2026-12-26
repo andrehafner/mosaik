@@ -193,7 +193,8 @@ public class ViewElementSerializer extends StdSerializer<ViewElement> {
         if (value instanceof TextField) {
             if (propertyName.equals("imeActionType") && ((TextField<?>) value).getImeActionType() == TextField.ImeActionType.NEXT ||
                     propertyName.equals("maxValue") && ((TextField<?>) value).getMaxValue() == Long.MAX_VALUE ||
-                    propertyName.equals("minValue") && ((TextField<?>) value).getMinValue() == 0)
+                    propertyName.equals("minValue") && ((TextField<?>) value).getMinValue() == 0 ||
+                    propertyName.equals("border") && ((TextField<?>) value).getBorder() == 1)
                 return null;
         }
         if (value instanceof Card && propertyName.equals("tint")
@@ -209,7 +210,8 @@ public class ViewElementSerializer extends StdSerializer<ViewElement> {
             if (propertyName.equals("style") && list.getStyle() == DropDownList.Style.DROPDOWN ||
                     propertyName.equals("entryDetails") && list.getEntryDetails().isEmpty() ||
                     propertyName.equals("entryImages") && list.getEntryImages().isEmpty() ||
-                    propertyName.equals("searchable") && !list.isSearchable())
+                    propertyName.equals("searchable") && !list.isSearchable() ||
+                    propertyName.equals("border") && list.getBorder() == 1)
                 return null;
         }
         if (value instanceof OptionalInputElement && propertyName.equals("mandatory")

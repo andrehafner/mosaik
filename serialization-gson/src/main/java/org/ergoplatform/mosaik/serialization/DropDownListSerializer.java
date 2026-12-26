@@ -20,6 +20,7 @@ public class DropDownListSerializer implements JsonSerializer<DropDownList>, Jso
 
     public static final String KEY_VALUE = "value";
     public static final String KEY_ENABLED = "enabled";
+    public static final String KEY_BORDER = "border";
     public static final String KEY_ON_VALUE_CHANGED = "onValueChanged";
     public static final String KEY_MANDATORY = "mandatory";
     public static final String KEY_ENTRIES = "entries";
@@ -62,6 +63,9 @@ public class DropDownListSerializer implements JsonSerializer<DropDownList>, Jso
             jsonObject.add(KEY_SEARCHABLE, context.serialize(src.isSearchable()));
         }
 
+        if (src.getBorder() == 0) {
+            jsonObject.addProperty(KEY_BORDER, 0);
+        }
         return jsonObject;
     }
 
@@ -106,6 +110,11 @@ public class DropDownListSerializer implements JsonSerializer<DropDownList>, Jso
             dropDownList.setSearchable(jsonObject.get(KEY_SEARCHABLE).getAsBoolean());
         }
 
+        JsonElement border = jsonObject.get(KEY_BORDER);
+        if (border != null && border.isJsonPrimitive() && border.getAsJsonPrimitive().isNumber()
+                && border.getAsBigDecimal().signum() == 0) {
+            dropDownList.setBorder(0);
+        }
         return dropDownList;
     }
 
