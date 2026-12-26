@@ -3,6 +3,12 @@
   "description": "A dropdown list element where user can select an option from entries key/text map",
   "type": "object",
   "properties": {
+    "border": {
+      "description": "Set to 0 to hide the field outline. Defaults to 1. Applies to DROPDOWN only.",
+      "type": "integer",
+      "enum": [0, 1],
+      "default": 1
+    },
     "type": {
       "const": "DropDownList"
     },

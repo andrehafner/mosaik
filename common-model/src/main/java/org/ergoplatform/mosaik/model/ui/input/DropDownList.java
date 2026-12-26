@@ -31,6 +31,7 @@ public class DropDownList extends ViewElement implements OptionalInputElement<St
     @Nonnull
     private LinkedHashMap<String, String> entryImages = new LinkedHashMap<>();
     private boolean searchable;
+    private int border = 1;
 
     @Override
     @Nullable
@@ -182,6 +183,17 @@ public class DropDownList extends ViewElement implements OptionalInputElement<St
         this.mandatory = mandatory;
     }
 
+    /**
+     * Hide the field outline with 0. The default 1 keeps the native outline. Applies to DROPDOWN only.
+     */
+    public int getBorder() {
+        return border;
+    }
+
+    public void setBorder(int border) {
+        this.border = border == 0 ? 0 : 1;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -190,6 +202,7 @@ public class DropDownList extends ViewElement implements OptionalInputElement<St
         DropDownList that = (DropDownList) o;
         return isEnabled() == that.isEnabled() && isMandatory() == that.isMandatory() && Objects.equals(getValue(), that.getValue()) && Objects.equals(getOnValueChangedAction(), that.getOnValueChangedAction()) && getEntries().equals(that.getEntries())
                 && Objects.equals(getPlaceholder(), that.getPlaceholder())
+                && getBorder() == that.getBorder()
                 && getStyle() == that.getStyle() && isSearchable() == that.isSearchable()
                 && getEntryDetails().equals(that.getEntryDetails())
                 && getEntryImages().equals(that.getEntryImages());
@@ -197,7 +210,7 @@ public class DropDownList extends ViewElement implements OptionalInputElement<St
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), getValue(), getOnValueChangedAction(), isEnabled(), getEntries(), isMandatory(),
+        return Objects.hash(super.hashCode(), getValue(), getOnValueChangedAction(), isEnabled(), getEntries(), isMandatory(), getBorder(),
                 getPlaceholder(), getStyle(), isSearchable(), getEntryDetails(), getEntryImages());
     }
 

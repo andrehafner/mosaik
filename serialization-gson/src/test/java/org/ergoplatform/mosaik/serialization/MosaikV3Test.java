@@ -9,6 +9,7 @@ import org.ergoplatform.mosaik.model.ui.Icon;
 import org.ergoplatform.mosaik.model.ui.IconType;
 import org.ergoplatform.mosaik.model.ui.LazyLoadBox;
 import org.ergoplatform.mosaik.model.ui.input.DropDownList;
+import org.ergoplatform.mosaik.model.ui.input.TextInputField;
 import org.ergoplatform.mosaik.model.ui.layout.Box;
 import org.ergoplatform.mosaik.model.ui.layout.Card;
 import org.ergoplatform.mosaik.model.ui.layout.Column;
@@ -97,6 +98,31 @@ public class MosaikV3Test extends TestCase {
         String json = MosaikSerializer.getMosaikMapper().writeValueAsString(new ViewContent(column));
         ViewContent parsed = new org.ergoplatform.mosaik.serialization.MosaikSerializer().viewContentFromJson(json);
         Assert.assertEquals(column, parsed.getView());
+    }
+
+    public void testOptionalFieldBorders() throws Exception {
+        org.ergoplatform.mosaik.serialization.MosaikSerializer gson =
+                new org.ergoplatform.mosaik.serialization.MosaikSerializer();
+        Column column = new Column();
+        TextInputField amount = new TextInputField();
+        DropDownList pool = new DropDownList();
+        pool.getEntries().put("erg-meow", "ERG / MEOW");
+        pool.setSearchable(true);
+        column.addChild(amount);
+        column.addChild(pool);
+
+        ViewContent view = new ViewContent(column);
+        Assert.assertFalse(gson.toJson(view).contains("\"border\""));
+        Assert.assertFalse(MosaikSerializer.getMosaikMapper().writeValueAsString(view).contains("\"border\""));
+
+        amount.setBorder(0);
+        pool.setBorder(0);
+        for (String json : new String[]{gson.toJson(view), MosaikSerializer.getMosaikMapper().writeValueAsString(view)}) {
+            Column parsed = (Column) gson.viewContentFromJson(json).getView();
+            Assert.assertEquals(0, ((TextInputField) parsed.getChildren().get(0)).getBorder());
+            Assert.assertEquals(0, ((DropDownList) parsed.getChildren().get(1)).getBorder());
+            Assert.assertEquals(column, parsed);
+        }
     }
 
     /**

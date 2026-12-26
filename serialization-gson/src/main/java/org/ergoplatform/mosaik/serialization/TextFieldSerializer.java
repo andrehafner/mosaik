@@ -22,6 +22,7 @@ public class TextFieldSerializer<U, T extends TextField<U>> implements JsonSeria
     public static final String KEY_VALUE = "value";
     public static final String KEY_PLACEHOLDER = "placeholder";
     public static final String KEY_ENABLED = "enabled";
+    public static final String KEY_BORDER = "border";
     public static final String KEY_READONLY = "readOnly";
     public static final String KEY_END_ICON = "endIcon";
     public static final String KEY_ON_END_ICON_CLICKED = "onEndIconClicked";
@@ -83,6 +84,9 @@ public class TextFieldSerializer<U, T extends TextField<U>> implements JsonSeria
             jsonObject.add(KEY_DECIMAL_SCALE, new JsonPrimitive(((DecimalInputField) src).getScale()));
         }
 
+        if (src.getBorder() == 0) {
+            jsonObject.addProperty(KEY_BORDER, 0);
+        }
         return jsonObject;
     }
 
@@ -138,6 +142,11 @@ public class TextFieldSerializer<U, T extends TextField<U>> implements JsonSeria
             ((DecimalInputField) textInputField).setScale(jsonObject.get(KEY_DECIMAL_SCALE).getAsInt());
         }
 
+        JsonElement border = jsonObject.get(KEY_BORDER);
+        if (border != null && border.isJsonPrimitive() && border.getAsJsonPrimitive().isNumber()
+                && border.getAsBigDecimal().signum() == 0) {
+            textInputField.setBorder(0);
+        }
         return textInputField;
     }
 }
