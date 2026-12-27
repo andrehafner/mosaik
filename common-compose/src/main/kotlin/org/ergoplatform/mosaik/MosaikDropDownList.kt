@@ -55,7 +55,7 @@ private fun MosaikSegmentedList(treeElement: TreeElement, modifier: Modifier) {
     var selected by remember(treeElement) { mutableStateOf(treeElement.currentValue as? String) }
     val shape = RoundedCornerShape(MosaikStyleConfig.buttonShapeRadius)
     val outlineColor =
-        if (element.isEnabled) MosaikStyleConfig.primaryLabelColor else MosaikStyleConfig.secondaryLabelColor
+        if (element.isEnabled) primaryLabelColor else MosaikStyleConfig.secondaryLabelColor
 
     Row(
         modifier.padding(vertical = 4.dp).height(IntrinsicSize.Min).clip(shape)
@@ -84,7 +84,7 @@ private fun MosaikSegmentedList(treeElement: TreeElement, modifier: Modifier) {
                     textAlign = TextAlign.Center,
                     style = labelStyle(if (isSelected) LabelStyle.BODY2BOLD else LabelStyle.BODY2),
                     color = when {
-                        isSelected -> MosaikStyleConfig.primaryButtonTextColor
+                        isSelected -> primaryButtonTextColor
                         element.isEnabled -> MosaikStyleConfig.defaultLabelColor
                         else -> MosaikStyleConfig.secondaryLabelColor
                     }
@@ -200,7 +200,7 @@ private fun MosaikChooserContent(
                 colors = TextFieldDefaults.outlinedTextFieldColors(
                     textColor = MosaikStyleConfig.defaultLabelColor,
                     cursorColor = MosaikStyleConfig.defaultLabelColor,
-                    focusedBorderColor = MosaikStyleConfig.primaryLabelColor,
+                    focusedBorderColor = primaryLabelColor,
                     unfocusedBorderColor = MosaikStyleConfig.secondaryLabelColor,
                     leadingIconColor = MosaikStyleConfig.secondaryLabelColor,
                 )
@@ -240,7 +240,7 @@ private fun MosaikChooserContent(
                     }
                     if (key == selected) {
                         Spacer(Modifier.width(8.dp))
-                        Icon(Icons.Filled.Check, null, tint = MosaikStyleConfig.primaryLabelColor)
+                        Icon(Icons.Filled.Check, null, tint = textButtonTextColor)
                     }
                 }
             } }

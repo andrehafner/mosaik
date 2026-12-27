@@ -279,20 +279,21 @@ private fun AnnotatedString.Builder.appendMarkdownLink(content: String, node: AS
     pushStyle(
         SpanStyle(
             textDecoration = TextDecoration.Underline,
-            color = MosaikStyleConfig.primaryLabelColor
+            color = textButtonTextColor
         )
     )
     buildMarkdownAnnotatedString(content, linkText)
     pop()
 }
 
+@Composable
 private fun AnnotatedString.Builder.appendAutoLink(content: String, node: ASTNode) {
     val destination = node.getTextInNode(content).toString()
     pushStringAnnotation(TAG_URL, (destination))
     pushStyle(
         SpanStyle(
             textDecoration = TextDecoration.Underline,
-            color = MosaikStyleConfig.primaryLabelColor
+            color = textButtonTextColor
         )
     )
     append(destination)

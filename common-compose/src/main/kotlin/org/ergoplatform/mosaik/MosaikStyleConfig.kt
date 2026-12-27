@@ -1,8 +1,24 @@
 package org.ergoplatform.mosaik
 
 import androidx.compose.material.ButtonDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+
+data class MosaikAccent(val primary: Color, val onPrimary: Color, val emphasis: Color = primary)
+
+/** Optional accent for the current host view, without changing the wallet-wide theme. */
+val LocalMosaikAccent = staticCompositionLocalOf<MosaikAccent?> { null }
+
+internal val primaryLabelColor: Color
+    @Composable get() = LocalMosaikAccent.current?.primary ?: MosaikStyleConfig.primaryLabelColor
+
+internal val primaryButtonTextColor: Color
+    @Composable get() = LocalMosaikAccent.current?.onPrimary ?: MosaikStyleConfig.primaryButtonTextColor
+
+internal val textButtonTextColor: Color
+    @Composable get() = LocalMosaikAccent.current?.emphasis ?: MosaikStyleConfig.textButtonTextColor
 
 /**
  * Change members to adjust Mosaik style as needed

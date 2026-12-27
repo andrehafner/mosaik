@@ -3,6 +3,11 @@
   "description": "Button type element to let the user choose a single of his addresses",
   "type": "object",
   "properties": {
+    "showInToolbar": {
+      "description": "Prefer the wallet host toolbar, falling back to inline rendering.",
+      "type": "boolean",
+      "default": false
+    },
     "type": {
       "const": "ErgoAddressChooseButton"
     },

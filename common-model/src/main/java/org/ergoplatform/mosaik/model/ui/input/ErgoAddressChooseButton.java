@@ -19,6 +19,18 @@ public class ErgoAddressChooseButton extends ViewElement implements StyleableInp
     private String onValueChangedAction;
     private boolean enabled = true;
     private boolean mandatory = true;
+    private boolean showInToolbar;
+
+    /**
+     * Prefer the wallet host toolbar when supported, otherwise render inline.
+     */
+    public boolean isShowInToolbar() {
+        return showInToolbar;
+    }
+
+    public void setShowInToolbar(boolean showInToolbar) {
+        this.showInToolbar = showInToolbar;
+    }
     @Nonnull
     private StyleableInputButton.InputButtonStyle style = StyleableInputButton.InputButtonStyle.BUTTON_PRIMARY;
 
@@ -90,11 +102,11 @@ public class ErgoAddressChooseButton extends ViewElement implements StyleableInp
         if (o == null || getClass() != o.getClass()) return false;
         if (!super.equals(o)) return false;
         ErgoAddressChooseButton that = (ErgoAddressChooseButton) o;
-        return isMandatory() == that.isMandatory() && isEnabled() == that.isEnabled() && Objects.equals(address, that.address) && Objects.equals(getOnValueChangedAction(), that.getOnValueChangedAction()) && Objects.equals(getStyle(), that.getStyle());
+        return showInToolbar == that.showInToolbar && isMandatory() == that.isMandatory() && isEnabled() == that.isEnabled() && Objects.equals(address, that.address) && Objects.equals(getOnValueChangedAction(), that.getOnValueChangedAction()) && Objects.equals(getStyle(), that.getStyle());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), address, getOnValueChangedAction(), isEnabled(), isMandatory(), getStyle());
+        return Objects.hash(super.hashCode(), address, getOnValueChangedAction(), isEnabled(), isMandatory(), getStyle(), showInToolbar);
     }
 }

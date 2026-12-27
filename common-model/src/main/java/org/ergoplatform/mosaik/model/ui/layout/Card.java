@@ -14,6 +14,18 @@ import javax.annotation.Nonnull;
 public class Card extends Box {
     @Nonnull
     private ForegroundColor tint = ForegroundColor.DEFAULT;
+    private boolean fieldSurface;
+
+    /**
+     * Use the text-field surface color for the card and share it with its text inputs.
+     */
+    public boolean isFieldSurface() {
+        return fieldSurface;
+    }
+
+    public void setFieldSurface(boolean fieldSurface) {
+        this.fieldSurface = fieldSurface;
+    }
 
     /**
      * see {@link #setTint(ForegroundColor)}
@@ -43,11 +55,11 @@ public class Card extends Box {
         if (o == null || getClass() != o.getClass()) return false;
         if (!super.equals(o)) return false;
         Card card = (Card) o;
-        return tint == card.tint;
+        return tint == card.tint && fieldSurface == card.fieldSurface;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), tint);
+        return Objects.hash(super.hashCode(), tint, fieldSurface);
     }
 }

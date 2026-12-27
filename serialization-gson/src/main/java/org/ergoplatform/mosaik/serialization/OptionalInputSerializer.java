@@ -10,6 +10,7 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 
 import org.ergoplatform.mosaik.model.ui.ViewElement;
+import org.ergoplatform.mosaik.model.ui.input.ErgoAddressChooseButton;
 import org.ergoplatform.mosaik.model.ui.input.OptionalInputElement;
 import org.ergoplatform.mosaik.model.ui.input.StyleableInputButton;
 
@@ -22,6 +23,7 @@ public class OptionalInputSerializer<U, T extends ViewElement & OptionalInputEle
     public static final String KEY_MANDATORY = "mandatory";
     public static final String KEY_ON_VALUE_CHANGED = "onValueChanged";
     public static final String KEY_STYLE = "style";
+    public static final String KEY_SHOW_IN_TOOLBAR = "showInToolbar";
     private final Type valueClazz;
     private final Class<T> inputValueElementClass;
 
@@ -40,6 +42,9 @@ public class OptionalInputSerializer<U, T extends ViewElement & OptionalInputEle
     }
 
     protected void serializeOptionalInputFields(T src, JsonSerializationContext context, JsonObject jsonObject) {
+        if (src instanceof ErgoAddressChooseButton && ((ErgoAddressChooseButton) src).isShowInToolbar()) {
+            jsonObject.addProperty(KEY_SHOW_IN_TOOLBAR, true);
+        }
         if (!src.isEnabled()) {
             jsonObject.add(KEY_ENABLED, context.serialize(src.isEnabled()));
         }
@@ -75,6 +80,11 @@ public class OptionalInputSerializer<U, T extends ViewElement & OptionalInputEle
     }
 
     protected void deserializeOptionalInputFields(JsonDeserializationContext context, T valueElement, JsonObject jsonObject) {
+        JsonElement showInToolbar = jsonObject.get(KEY_SHOW_IN_TOOLBAR);
+        if (valueElement instanceof ErgoAddressChooseButton && showInToolbar != null
+                && showInToolbar.isJsonPrimitive() && showInToolbar.getAsJsonPrimitive().isBoolean()) {
+            ((ErgoAddressChooseButton) valueElement).setShowInToolbar(showInToolbar.getAsBoolean());
+        }
         if (jsonObject.has(KEY_VALUE)) {
             valueElement.setValue(context.<U>deserialize(jsonObject.get(KEY_VALUE), valueClazz));
         }

@@ -3,6 +3,11 @@
   "description": "Special box element used to group elements graphically",
   "type": "object",
   "properties": {
+    "fieldSurface": {
+      "description": "Use the text-field surface color for the card and share it with its text inputs.",
+      "type": "boolean",
+      "default": false
+    },
     "type": {
       "const": "Card"
     },

@@ -38,7 +38,7 @@ fun MosaikComposeDialog(dialog: MosaikComposeDialogHandler) {
                         dialog.dismiss()
                         mosaikDialog.positiveButtonClicked?.invoke()
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MosaikStyleConfig.textButtonTextColor),
+                    colors = ButtonDefaults.textButtonColors(contentColor = textButtonTextColor),
                 ) {
                     Text(
                         mosaikDialog.positiveButtonText,
@@ -53,7 +53,7 @@ fun MosaikComposeDialog(dialog: MosaikComposeDialogHandler) {
                             dialog.dismiss()
                             mosaikDialog.negativeButtonClicked?.invoke()
                         },
-                        colors = ButtonDefaults.textButtonColors(contentColor = MosaikStyleConfig.textButtonTextColor),
+                        colors = ButtonDefaults.textButtonColors(contentColor = textButtonTextColor),
                     ) {
                         Text(
                             buttonText,

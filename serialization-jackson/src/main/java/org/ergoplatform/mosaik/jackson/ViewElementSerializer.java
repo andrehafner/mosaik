@@ -10,6 +10,7 @@ import org.ergoplatform.mosaik.model.ui.LazyLoadBox;
 import org.ergoplatform.mosaik.model.ui.StringContentElement;
 import org.ergoplatform.mosaik.model.ui.ViewElement;
 import org.ergoplatform.mosaik.model.ui.input.DropDownList;
+import org.ergoplatform.mosaik.model.ui.input.ErgoAddressChooseButton;
 import org.ergoplatform.mosaik.model.ui.input.InputElement;
 import org.ergoplatform.mosaik.model.ui.input.OptionalInputElement;
 import org.ergoplatform.mosaik.model.ui.input.StyleableInputButton;
@@ -198,6 +199,14 @@ public class ViewElementSerializer extends StdSerializer<ViewElement> {
         }
         if (value instanceof Card && propertyName.equals("tint")
                 && ((Card) value).getTint() == ForegroundColor.DEFAULT) {
+            return null;
+        }
+        if (value instanceof Card && propertyName.equals("fieldSurface")
+                && !((Card) value).isFieldSurface()) {
+            return null;
+        }
+        if (value instanceof ErgoAddressChooseButton && propertyName.equals("showInToolbar")
+                && !((ErgoAddressChooseButton) value).isShowInToolbar()) {
             return null;
         }
         if (value instanceof LazyLoadBox && propertyName.equals("loadDelay")

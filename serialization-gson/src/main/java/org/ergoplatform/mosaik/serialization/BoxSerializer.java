@@ -26,6 +26,7 @@ public class BoxSerializer<T extends Box> implements JsonSerializer<Box>, JsonDe
     public static final String KEY_H_ALIGN = "hAlign";
     public static final String KEY_V_ALIGN = "vAlign";
     public static final String KEY_TINT = "tint";
+    public static final String KEY_FIELD_SURFACE = "fieldSurface";
     private final Class<T> boxClass;
 
     public BoxSerializer(Class<T> boxClass) {
@@ -38,6 +39,9 @@ public class BoxSerializer<T extends Box> implements JsonSerializer<Box>, JsonDe
         serializeCommon(src, context, jsonObject);
         if (src instanceof Card && ((Card) src).getTint() != ForegroundColor.DEFAULT) {
             jsonObject.add(KEY_TINT, context.serialize(((Card) src).getTint()));
+        }
+        if (src instanceof Card && ((Card) src).isFieldSurface()) {
+            jsonObject.addProperty(KEY_FIELD_SURFACE, true);
         }
 
         return jsonObject;
@@ -77,6 +81,11 @@ public class BoxSerializer<T extends Box> implements JsonSerializer<Box>, JsonDe
 
         ViewElementSerializer.deserializeCommon(jsonObject, box, context);
         deserializeCommon(context, box, jsonObject);
+        JsonElement fieldSurface = jsonObject.get(KEY_FIELD_SURFACE);
+        if (box instanceof Card && fieldSurface != null && fieldSurface.isJsonPrimitive()
+                && fieldSurface.getAsJsonPrimitive().isBoolean()) {
+            ((Card) box).setFieldSurface(fieldSurface.getAsBoolean());
+        }
         if (box instanceof Card && jsonObject.has(KEY_TINT)) {
             ForegroundColor tint = context.deserialize(jsonObject.get(KEY_TINT), ForegroundColor.class);
             // a color this version does not know leaves an ordinary card

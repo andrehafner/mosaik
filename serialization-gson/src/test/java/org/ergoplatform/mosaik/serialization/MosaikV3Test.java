@@ -9,6 +9,7 @@ import org.ergoplatform.mosaik.model.ui.Icon;
 import org.ergoplatform.mosaik.model.ui.IconType;
 import org.ergoplatform.mosaik.model.ui.LazyLoadBox;
 import org.ergoplatform.mosaik.model.ui.input.DropDownList;
+import org.ergoplatform.mosaik.model.ui.input.ErgoAddressChooseButton;
 import org.ergoplatform.mosaik.model.ui.layout.Box;
 import org.ergoplatform.mosaik.model.ui.layout.Card;
 import org.ergoplatform.mosaik.model.ui.layout.Column;
@@ -49,6 +50,7 @@ public class MosaikV3Test extends TestCase {
 
         Card card = new Card();
         card.setTint(ForegroundColor.WARNING);
+        card.setFieldSurface(true);
         card.addChild(new Box());
         column.addChild(card);
 
@@ -74,6 +76,11 @@ public class MosaikV3Test extends TestCase {
         lazyLoadBox.setRequestUrl("status");
         lazyLoadBox.setLoadDelay(10);
         column.addChild(lazyLoadBox);
+
+        ErgoAddressChooseButton toolbarWallet = new ErgoAddressChooseButton();
+        toolbarWallet.setId("toolbarWallet");
+        toolbarWallet.setShowInToolbar(true);
+        column.addChild(toolbarWallet);
 
         return column;
     }
@@ -110,6 +117,7 @@ public class MosaikV3Test extends TestCase {
                 + "]}}";
         Column column = (Column) new org.ergoplatform.mosaik.serialization.MosaikSerializer().viewContentFromJson(json).getView();
         Assert.assertEquals(ForegroundColor.DEFAULT, ((Card) column.getChildren().get(0)).getTint());
+        Assert.assertFalse(((Card) column.getChildren().get(0)).isFieldSurface());
         DropDownList list = (DropDownList) column.getChildren().get(1);
         Assert.assertEquals(DropDownList.Style.DROPDOWN, list.getStyle());
         Assert.assertFalse(list.opensChooser());
